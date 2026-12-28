@@ -1,4 +1,5 @@
 """Commenter page: read a YouTube / LinkedIn / Instagram post, write comments to copy and post yourself."""
+import base64
 import html
 import json
 
@@ -79,7 +80,11 @@ with st.container(border=True):
                                  accept_multiple_files=True)
         st.components.v2.component("paste_images", js=PASTE_JS)()
         if shots:
-            st.image(shots, width=180)
+            # inlined, not st.image: its media links failed on Streamlit Cloud, and its full-screen view had no visible close
+            st.html('<div style="display:flex;flex-wrap:wrap;gap:.6rem">' + "".join(
+                f'<img alt="Screenshot {i}" style="max-width:220px;max-height:220px;border:1px solid #D9D0C2" '
+                f'src="data:{html.escape(f.type)};base64,{base64.b64encode(f.getvalue()).decode()}">'
+                for i, f in enumerate(shots, 1)) + "</div>")
     context = st.text_area("Anything to add (optional)", height=80,
                            placeholder="e.g. the post's text, who the author is, what you want to get across")
 
