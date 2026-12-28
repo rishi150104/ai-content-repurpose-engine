@@ -1,0 +1,14 @@
+[theme]
+base = "light"
+primaryColor = "#C8361E"
+backgroundColor = "#F4EFE6"
+secondaryBackgroundColor = "#EAE3D6"
+textColor = "#1A1714"
+font = "DM Sans:https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap"
+baseRadius = "2px"
+
+[server]
+maxUploadSize = 2000  # MB
+
+[client]
+toolbarMode = "minimal"
