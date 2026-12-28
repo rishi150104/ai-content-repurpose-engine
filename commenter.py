@@ -27,6 +27,28 @@ PLATFORM_RULES = {
 LENGTHS = {"Short": "one or two short sentences", "Medium": "two to four sentences"}
 
 
+# Ctrl+V anywhere on the page: hand pasted images to the page's file uploader, as if they had been picked there.
+PASTE_JS = """
+export default function () {
+  const onPaste = (e) => {
+    const images = [...(e.clipboardData?.files ?? [])].filter((f) => /^image\\/(png|jpeg|webp)$/.test(f.type));
+    const typing = e.target.closest?.("input, textarea");
+    if (!images.length || (typing && e.clipboardData.getData("text/plain"))) return;  // normal text paste
+    const input = document.querySelector('[data-testid="stFileUploader"] input[type="file"]');
+    if (!input) return;
+    e.preventDefault();
+    const dt = new DataTransfer();
+    images.forEach((f, i) => dt.items.add(
+      new File([f], `pasted-${Date.now()}-${i + 1}.${f.type.split("/")[1]}`, { type: f.type })));
+    input.files = dt.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  document.addEventListener("paste", onPaste);
+  return () => document.removeEventListener("paste", onPaste);
+}
+"""
+
+
 class Comment(BaseModel):
     type: str
     text: str
@@ -53,8 +75,11 @@ with st.container(border=True):
     if platform == "YouTube":
         url = st.text_input("Video link", placeholder="Paste a YouTube link…", label_visibility="collapsed")
     else:
-        shots = st.file_uploader(f"Screenshot(s) of the {platform} post", type=["png", "jpg", "jpeg", "webp"],
+        shots = st.file_uploader(f"Screenshot(s) of the {platform} post — press Ctrl+V to paste, or upload", type=["png", "jpg", "jpeg", "webp"],
                                  accept_multiple_files=True)
+        st.components.v2.component("paste_images", js=PASTE_JS)()
+        if shots:
+            st.image(shots, width=180)
     context = st.text_area("Anything to add (optional)", height=80,
                            placeholder="e.g. the post's text, who the author is, what you want to get across")
 
